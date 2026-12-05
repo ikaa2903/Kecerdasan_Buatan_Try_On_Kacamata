@@ -565,42 +565,73 @@ if LIVE:
     if fid_live not in katalog["indeks"]:
         fid_live = bingkai[0]["id"]
     with kiri:
-        ctx = webrtc_streamer(
-            key="tryon-live",
-            mode=WebRtcMode.SENDRECV,
-            video_processor_factory=TryOnProcessor,
-            media_stream_constraints={
-                "video": {
-                    "width": {"ideal": KAMERA_LEBAR},
-                    "height": {"ideal": KAMERA_TINGGI},
-                },
-                "audio": False,
-            },
-            rtc_configuration={
-                "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
-            },
-            async_processing=True,  # frame yang tertinggal dibuang, video tetap lancar
+        
+ctx = webrtc_streamer(
+    key="tryon-live",
+    mode=WebRtcMode.SENDRECV,
+    video_processor_factory=TryOnProcessor,
+    media_stream_constraints={
+        "video": {
+            "width": {"ideal": KAMERA_LEBAR},
+            "height": {"ideal": KAMERA_TINGGI},
+            "frameRate": {"ideal": 20, "max": 24},
+        },
+        "audio": False,
+    },
+    rtc_configuration={
+        "iceServers": [
+            {"urls": ["stun:stun.l.google.com:19302"]},
+            {"urls": ["stun:stun1.l.google.com:19302"]},
+            {"urls": ["stun:stun.cloudflare.com:3478"]},
+        ]
+    },
+    async_processing=True,
+)
+
+proc = ctx.video_processor
+
+if proc is not None:
+    proc.atur(rgba_bingkai(fid_live), skala, geser)
+
+    status_kamera = proc.status()
+
+    st.caption(
+        f"Frame diterima: {status_kamera['jumlah_frame']}"
+    )
+
+    if status_kamera["error"]:
+        st.error(status_kamera["error"])
+    elif status_kamera["jumlah_frame"] > 0:
+        if status_kamera["ada_wajah"]:
+            st.success("Wajah berhasil terdeteksi.")
+        else:
+            st.info("Kamera aktif, tetapi wajah belum terdeteksi.")
+else:
+    st.info("Processor belum aktif. Tekan START pada kamera.")
+
+st.caption(
+    f"Bingkai di kamera: **{katalog['indeks'][fid_live]['nama']}**"
+)
+
+if st.button(
+    "📸 Analisis wajah",
+    type="primary",
+    use_container_width=True,
+    disabled=proc is None,
+    help="Mengambil frame saat ini untuk klasifikasi bentuk wajah dan skor kecocokan.",
+):
+    frame = proc.frame_terakhir() if proc is not None else None
+
+    if frame is None:
+        st.warning(
+            "Belum ada gambar dari kamera. Tunggu sebentar lalu coba lagi."
         )
-        proc = ctx.video_processor
-        if proc is not None:  # sinkronkan bingkai, ukuran, dan posisi dari UI
-            proc.atur(rgba_bingkai(fid_live), skala, geser)
-        st.caption(f"Bingkai di kamera: **{katalog['indeks'][fid_live]['nama']}**")
-        if st.button(
-            "📸 Analisis wajah",
-            type="primary",
-            use_container_width=True,
-            disabled=proc is None,
-            help="Mengambil frame saat ini untuk klasifikasi bentuk wajah dan skor kecocokan.",
-        ):
-            frame = proc.frame_terakhir() if proc is not None else None
-            if frame is None:
-                st.warning(
-                    "Belum ada gambar dari kamera. Tunggu sebentar lalu coba lagi."
-                )
-            else:
-                st.session_state.snap = frame
-                st.session_state.snap_n = st.session_state.get("snap_n", 0) + 1
-        kontrol_bingkai()
+    else:
+        st.session_state.snap = frame
+        st.session_state.snap_n = st.session_state.get("snap_n", 0) + 1
+
+kontrol_bingkai()
+
     img = st.session_state.get("snap")
     if img is None:
         with kanan:
