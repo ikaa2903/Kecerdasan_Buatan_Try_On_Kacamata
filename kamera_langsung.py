@@ -1,4 +1,6 @@
+
 import threading
+
 import cv2
 import virtual_tryon as vt
 
@@ -15,6 +17,7 @@ class TryOnProcessor(VideoProcessorBase):
         self.smooth = vt.Smoother()
 
         self._lock = threading.Lock()
+
         self._rgba = None
         self._skala = 1.0
         self._geser = 0.0
@@ -34,6 +37,7 @@ class TryOnProcessor(VideoProcessorBase):
         with self._lock:
             if self._mentah is None:
                 return None
+
             return self._mentah.copy()
 
     def status(self):
@@ -45,30 +49,41 @@ class TryOnProcessor(VideoProcessorBase):
             }
 
     def proses(self, img):
+
         with self._lock:
             rgba = self._rgba
             skala = self._skala
             geser = self._geser
+
             self._mentah = img.copy()
             self.jumlah_frame += 1
 
         try:
             lm, _, _ = self.detector.detect(img)
-            self.error_terakhir = None
+            error = None
+
         except Exception as e:
             lm = None
-            self.error_terakhir = f"{type(e).__name__}: {str(e)}"
+            error = f"{type(e).__name__}: {str(e)}"
 
-        self.ada_wajah = lm is not None
+        ada_wajah = lm is not None
+
+        with self._lock:
+            self.ada_wajah = ada_wajah
+            self.error_terakhir = error
+
         view = img.copy()
 
         if lm is None:
+
             self.smooth.prev = None
+
             pesan = (
                 "Wajah tidak terdeteksi"
-                if self.error_terakhir is None
+                if error is None
                 else "Kesalahan deteksi wajah"
             )
+
             cv2.putText(
                 view,
                 pesan,
@@ -80,6 +95,7 @@ class TryOnProcessor(VideoProcessorBase):
             )
 
         elif rgba is not None:
+
             try:
                 geo = self.smooth(
                     vt.fit_geometry(
@@ -90,11 +106,22 @@ class TryOnProcessor(VideoProcessorBase):
                         geser,
                     )
                 )
-                view, _ = vt.overlay_frame(img, rgba, geo)
+
+                view, _ = vt.overlay_frame(
+                    img,
+                    rgba,
+                    geo,
+                )
 
             except Exception as e:
-                self.error_terakhir = f"{type(e).__name__}: {str(e)}"
+
+                with self._lock:
+                    self.error_terakhir = (
+                        f"{type(e).__name__}: {str(e)}"
+                    )
+
                 self.smooth.prev = None
+
                 cv2.putText(
                     view,
                     "Gagal memasang bingkai",
