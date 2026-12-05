@@ -1,6 +1,3 @@
-# Kamera langsung (real-time) untuk FrameFit melalui streamlit-webrtc.
-# Pipeline: deteksi wajah -> fit_geometry -> Smoother -> overlay_frame.
-
 import threading
 import cv2
 import virtual_tryon as vt
@@ -12,7 +9,6 @@ except Exception:
 
 
 class TryOnProcessor(VideoProcessorBase):
-    """Processor kamera untuk satu sesi pengguna."""
 
     def __init__(self, detector=None):
         self.detector = detector or vt.FaceDetector()
@@ -29,21 +25,18 @@ class TryOnProcessor(VideoProcessorBase):
         self.jumlah_frame = 0
 
     def atur(self, rgba, skala, geser):
-        """Memperbarui bingkai dan pengaturan dari antarmuka."""
         with self._lock:
             self._rgba = rgba
             self._skala = float(skala)
             self._geser = float(geser)
 
     def frame_terakhir(self):
-        """Mengambil frame kamera terakhir tanpa bingkai."""
         with self._lock:
             if self._mentah is None:
                 return None
             return self._mentah.copy()
 
     def status(self):
-        """Mengambil status pemrosesan kamera."""
         with self._lock:
             return {
                 "ada_wajah": self.ada_wajah,
@@ -64,22 +57,18 @@ class TryOnProcessor(VideoProcessorBase):
             self.error_terakhir = None
         except Exception as e:
             lm = None
-            self.error_terakhir = (
-                f"{type(e).__name__}: {str(e)}"
-            )
+            self.error_terakhir = f"{type(e).__name__}: {str(e)}"
 
         self.ada_wajah = lm is not None
         view = img.copy()
 
         if lm is None:
             self.smooth.prev = None
-
             pesan = (
                 "Wajah tidak terdeteksi"
                 if self.error_terakhir is None
                 else "Kesalahan deteksi wajah"
             )
-
             cv2.putText(
                 view,
                 pesan,
@@ -101,19 +90,11 @@ class TryOnProcessor(VideoProcessorBase):
                         geser,
                     )
                 )
-
-                view, _ = vt.overlay_frame(
-                    img,
-                    rgba,
-                    geo,
-                )
+                view, _ = vt.overlay_frame(img, rgba, geo)
 
             except Exception as e:
-                self.error_terakhir = (
-                    f"{type(e).__name__}: {str(e)}"
-                )
+                self.error_terakhir = f"{type(e).__name__}: {str(e)}"
                 self.smooth.prev = None
-
                 cv2.putText(
                     view,
                     "Gagal memasang bingkai",
@@ -129,8 +110,10 @@ class TryOnProcessor(VideoProcessorBase):
     def recv(self, frame):
         import av
 
-        img = frame.to_ndarray(format="bgr24")
-        img = cv2.flip(img, 1)
+        img = cv2.flip(
+            frame.to_ndarray(format="bgr24"),
+            1,
+        )
 
         hasil = self.proses(img)
 
