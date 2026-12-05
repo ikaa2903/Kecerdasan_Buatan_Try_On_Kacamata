@@ -460,7 +460,7 @@ with kol_kaca:
                     st.image(
                         on_checker(rgba_kaca),
                         caption="Pastikan tepinya rapi dan lensa bening transparan.",
-                        use_container_width=True,
+                        width="stretch",
                     )
             if rgba_kaca is None:
                 st.error("Bingkai tidak berhasil dipisahkan dari latar.")
@@ -531,7 +531,7 @@ def pemilih_bingkai(fid_aktif, proba=None):
         kol = st.columns(KOLOM_GRID)
         for i, x in enumerate(daftar):
             with kol[i % KOLOM_GRID]:
-                st.image(thumb(x["id"]), use_container_width=True)
+                st.image(thumb(x["id"]), width="stretch")
                 teks = GAYA.get(x["gaya"], x["gaya"])
                 if proba is not None:
                     teks += f" · cocok {ev.skor_bentuk(aturan, x['gaya'], proba):.0%}"
@@ -541,7 +541,7 @@ def pemilih_bingkai(fid_aktif, proba=None):
                     key=f'p_{x["id"]}',
                     on_click=pilih,
                     args=(x["id"],),
-                    use_container_width=True,
+                    width="stretch",
                     type="primary" if x["id"] == fid_aktif else "secondary",
                 )
 
@@ -616,7 +616,7 @@ if LIVE:
         if st.button(
             "📸 Analisis wajah",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             disabled=proc is None,
             help="Mengambil frame saat ini untuk klasifikasi bentuk wajah dan skor kecocokan.",
         ):
@@ -731,7 +731,7 @@ if st.session_state.get("kunci") != kunci:
 A = st.session_state.A
 if A is None:
     st.error("Wajah tidak terdeteksi. Gunakan foto tampak depan dengan cahaya cukup.")
-    st.image(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), use_container_width=True)
+    st.image(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), width="stretch")
     st.stop()
 fid = st.session_state.get("fid")
 if fid not in katalog["indeks"]:  # mis. unggahan sudah dihapus
@@ -800,7 +800,7 @@ def tab_alternatif(pred):
         info = katalog["indeks"][alt]
         with st.container(border=True):
             c1, c2 = st.columns([1, 1.4], vertical_alignment="center")
-            c1.image(thumb(alt), use_container_width=True)
+            c1.image(thumb(alt), width="stretch")
             c2.markdown(
                 f'**{info["nama"]}**  \n'
                 f'<span class="muted">{GAYA.get(info["gaya"], "")} · skor {h2["skor"]} · {h2["kategori"]}</span>',
@@ -833,7 +833,7 @@ b, pred, warna = katalog["indeks"][fid], A["pred"], WARNA[hasil["kategori"]]
 with kiri:
     if LIVE:
         st.caption("Foto yang dianalisis (dari kamera, dengan bingkai terpilih):")
-    st.image(cv2.cvtColor(out, cv2.COLOR_BGR2RGB), use_container_width=True)
+    st.image(cv2.cvtColor(out, cv2.COLOR_BGR2RGB), width="stretch")
     st.download_button(
         "⬇ Unduh hasil",
         cv2.imencode(".png", out)[1].tobytes(),
