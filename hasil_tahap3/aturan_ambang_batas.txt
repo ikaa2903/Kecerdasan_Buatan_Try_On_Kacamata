@@ -1,0 +1,22 @@
+|--- sudut_dagu <= 112.29
+|   |--- r_panjang_pipi <= 1.24
+|   |   |--- r_panjang_pipi <= 1.13
+|   |   |   |--- kelas: triangle
+|   |   |--- r_panjang_pipi >  1.13
+|   |   |   |--- kelas: heart
+|   |--- r_panjang_pipi >  1.24
+|   |   |--- r_rahangbawah_pipi <= 0.56
+|   |   |   |--- kelas: triangle
+|   |   |--- r_rahangbawah_pipi >  0.56
+|   |   |   |--- kelas: oblong
+|--- sudut_dagu >  112.29
+|   |--- r_panjang_pipi <= 1.16
+|   |   |--- sudut_rahang <= 132.50
+|   |   |   |--- kelas: square
+|   |   |--- sudut_rahang >  132.50
+|   |   |   |--- kelas: round
+|   |--- r_panjang_pipi >  1.16
+|   |   |--- r_rahang_pipi <= 0.82
+|   |   |   |--- kelas: oval
+|   |   |--- r_rahang_pipi >  0.82
+|   |   |   |--- kelas: square

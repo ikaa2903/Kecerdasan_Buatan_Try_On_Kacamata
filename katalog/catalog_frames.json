@@ -1,0 +1,906 @@
+{
+  "versi": 1,
+  "dibuat": "2026-12-01",
+  "catatan": "bentuk_wajah_* diturunkan dari aturan_kecocokan; gaya yang tidak tercantum dianggap kurang cocok.",
+  "aturan_kecocokan": {
+    "oval": {
+      "sangat_cocok": [
+        "rectangular",
+        "square",
+        "wayfarer",
+        "aviator"
+      ],
+      "cukup_cocok": [
+        "round",
+        "cat-eye"
+      ]
+    },
+    "round": {
+      "sangat_cocok": [
+        "rectangular",
+        "square",
+        "wayfarer"
+      ],
+      "cukup_cocok": [
+        "cat-eye",
+        "aviator"
+      ]
+    },
+    "square": {
+      "sangat_cocok": [
+        "round",
+        "aviator",
+        "cat-eye"
+      ],
+      "cukup_cocok": [
+        "wayfarer"
+      ]
+    },
+    "oblong": {
+      "sangat_cocok": [
+        "round",
+        "aviator",
+        "wayfarer"
+      ],
+      "cukup_cocok": [
+        "square",
+        "cat-eye"
+      ]
+    },
+    "heart": {
+      "sangat_cocok": [
+        "round",
+        "aviator"
+      ],
+      "cukup_cocok": [
+        "wayfarer",
+        "rectangular"
+      ]
+    },
+    "diamond": {
+      "sangat_cocok": [
+        "cat-eye",
+        "round"
+      ],
+      "cukup_cocok": [
+        "aviator",
+        "wayfarer"
+      ]
+    },
+    "triangle": {
+      "sangat_cocok": [
+        "cat-eye",
+        "aviator"
+      ],
+      "cukup_cocok": [
+        "wayfarer",
+        "round"
+      ]
+    }
+  },
+  "bingkai": [
+    {
+      "id": "aviator-001",
+      "nama": "1005",
+      "gaya": "aviator",
+      "file": "png/aviator-001.png",
+      "produk_folder": "1005",
+      "sumber_file": "1005/product/pm1176_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1387,
+      "tinggi_px": 487,
+      "rasio_aspek": 2.848,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.299,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "square",
+        "oblong",
+        "heart",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "round",
+        "diamond"
+      ]
+    },
+    {
+      "id": "aviator-002",
+      "nama": "1026",
+      "gaya": "aviator",
+      "file": "png/aviator-002.png",
+      "produk_folder": "1026",
+      "sumber_file": "1026/product/pl8383_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1346,
+      "tinggi_px": 515,
+      "rasio_aspek": 2.614,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.33,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "square",
+        "oblong",
+        "heart",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "round",
+        "diamond"
+      ]
+    },
+    {
+      "id": "aviator-003",
+      "nama": "1030",
+      "gaya": "aviator",
+      "file": "png/aviator-003.png",
+      "produk_folder": "1030",
+      "sumber_file": "1030/product/mt7315_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1309,
+      "tinggi_px": 506,
+      "rasio_aspek": 2.587,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.236,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "square",
+        "oblong",
+        "heart",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "round",
+        "diamond"
+      ]
+    },
+    {
+      "id": "aviator-004",
+      "nama": "1031",
+      "gaya": "aviator",
+      "file": "png/aviator-004.png",
+      "produk_folder": "1031",
+      "sumber_file": "1031/product/hmt0193_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1400,
+      "tinggi_px": 477,
+      "rasio_aspek": 2.935,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.314,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "square",
+        "oblong",
+        "heart",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "round",
+        "diamond"
+      ]
+    },
+    {
+      "id": "aviator-005",
+      "nama": "1033",
+      "gaya": "aviator",
+      "file": "png/aviator-005.png",
+      "produk_folder": "1033",
+      "sumber_file": "1033/product/pm1180_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1349,
+      "tinggi_px": 502,
+      "rasio_aspek": 2.687,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.3,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "square",
+        "oblong",
+        "heart",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "round",
+        "diamond"
+      ]
+    },
+    {
+      "id": "cat-eye-001",
+      "nama": "1015",
+      "gaya": "cat-eye",
+      "file": "png/cat-eye-001.png",
+      "produk_folder": "1015",
+      "sumber_file": "1015/product/lupl00814_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1412,
+      "tinggi_px": 466,
+      "rasio_aspek": 3.03,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.371,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "diamond",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ]
+    },
+    {
+      "id": "cat-eye-002",
+      "nama": "1022",
+      "gaya": "cat-eye",
+      "file": "png/cat-eye-002.png",
+      "produk_folder": "1022",
+      "sumber_file": "1022/product/pm0862_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1371,
+      "tinggi_px": 491,
+      "rasio_aspek": 2.792,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.377,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "diamond",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ]
+    },
+    {
+      "id": "cat-eye-003",
+      "nama": "1025",
+      "gaya": "cat-eye",
+      "file": "png/cat-eye-003.png",
+      "produk_folder": "1025",
+      "sumber_file": "1025/product/pl8815_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1401,
+      "tinggi_px": 467,
+      "rasio_aspek": 3.0,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.373,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "diamond",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ]
+    },
+    {
+      "id": "cat-eye-004",
+      "nama": "1027",
+      "gaya": "cat-eye",
+      "file": "png/cat-eye-004.png",
+      "produk_folder": "1027",
+      "sumber_file": "1027/product/pl7813_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1413,
+      "tinggi_px": 486,
+      "rasio_aspek": 2.907,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.409,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "diamond",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ]
+    },
+    {
+      "id": "cat-eye-005",
+      "nama": "1029",
+      "gaya": "cat-eye",
+      "file": "png/cat-eye-005.png",
+      "produk_folder": "1029",
+      "sumber_file": "1029/product/mt7580_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1375,
+      "tinggi_px": 416,
+      "rasio_aspek": 3.305,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.34,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "diamond",
+        "triangle"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ]
+    },
+    {
+      "id": "rectangular-001",
+      "nama": "100",
+      "gaya": "rectangular",
+      "file": "png/rectangular-001.png",
+      "produk_folder": "100",
+      "sumber_file": "100/product/pl6335_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1414,
+      "tinggi_px": 411,
+      "rasio_aspek": 3.44,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.339,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "heart"
+      ]
+    },
+    {
+      "id": "rectangular-002",
+      "nama": "1006",
+      "gaya": "rectangular",
+      "file": "png/rectangular-002.png",
+      "produk_folder": "1006",
+      "sumber_file": "1006/product/pm1044_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1411,
+      "tinggi_px": 438,
+      "rasio_aspek": 3.221,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.235,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "heart"
+      ]
+    },
+    {
+      "id": "rectangular-003",
+      "nama": "1007",
+      "gaya": "rectangular",
+      "file": "png/rectangular-003.png",
+      "produk_folder": "1007",
+      "sumber_file": "1007/product/pl8924_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1416,
+      "tinggi_px": 418,
+      "rasio_aspek": 3.388,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.37,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "heart"
+      ]
+    },
+    {
+      "id": "rectangular-004",
+      "nama": "1017",
+      "gaya": "rectangular",
+      "file": "png/rectangular-004.png",
+      "produk_folder": "1017",
+      "sumber_file": "1017/product/lupl00212_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1415,
+      "tinggi_px": 424,
+      "rasio_aspek": 3.337,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.317,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "heart"
+      ]
+    },
+    {
+      "id": "rectangular-005",
+      "nama": "102",
+      "gaya": "rectangular",
+      "file": "png/rectangular-005.png",
+      "produk_folder": "102",
+      "sumber_file": "102/product/mt2951_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1372,
+      "tinggi_px": 337,
+      "rasio_aspek": 4.071,
+      "simetri": 0.997,
+      "jembatan_y_rasio": 0.267,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "heart"
+      ]
+    },
+    {
+      "id": "round-001",
+      "nama": "1010",
+      "gaya": "round",
+      "file": "png/round-001.png",
+      "produk_folder": "1010",
+      "sumber_file": "1010/product/pl8380_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1395,
+      "tinggi_px": 470,
+      "rasio_aspek": 2.968,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.296,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-002",
+      "nama": "1011",
+      "gaya": "round",
+      "file": "png/round-002.png",
+      "produk_folder": "1011",
+      "sumber_file": "1011/product/pl8054_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1377,
+      "tinggi_px": 604,
+      "rasio_aspek": 2.28,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.403,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-003",
+      "nama": "1016",
+      "gaya": "round",
+      "file": "png/round-003.png",
+      "produk_folder": "1016",
+      "sumber_file": "1016/product/lupl00316_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1394,
+      "tinggi_px": 496,
+      "rasio_aspek": 2.81,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.333,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-004",
+      "nama": "1019",
+      "gaya": "round",
+      "file": "png/round-004.png",
+      "produk_folder": "1019",
+      "sumber_file": "1019/product/lumt00236_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1353,
+      "tinggi_px": 537,
+      "rasio_aspek": 2.52,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.21,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-005",
+      "nama": "103",
+      "gaya": "round",
+      "file": "png/round-005.png",
+      "produk_folder": "103",
+      "sumber_file": "103/product/hmt0127_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1358,
+      "tinggi_px": 529,
+      "rasio_aspek": 2.567,
+      "simetri": 0.998,
+      "jembatan_y_rasio": 0.366,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-006",
+      "nama": "1023",
+      "gaya": "round",
+      "file": "png/round-006.png",
+      "produk_folder": "1023",
+      "sumber_file": "1023/product/pm0321_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1354,
+      "tinggi_px": 475,
+      "rasio_aspek": 2.851,
+      "simetri": 0.985,
+      "jembatan_y_rasio": 0.422,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "round-007",
+      "nama": "1013",
+      "gaya": "round",
+      "file": "png/round-007.png",
+      "produk_folder": "1013",
+      "sumber_file": "1013/product/pl5677_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1347,
+      "tinggi_px": 459,
+      "rasio_aspek": 2.935,
+      "simetri": 0.938,
+      "jembatan_y_rasio": 0.39,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "square",
+        "oblong",
+        "heart",
+        "diamond"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oval",
+        "triangle"
+      ]
+    },
+    {
+      "id": "square-001",
+      "nama": "0",
+      "gaya": "square",
+      "file": "png/square-001.png",
+      "produk_folder": "0",
+      "sumber_file": "0/product/mt6960_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1354,
+      "tinggi_px": 466,
+      "rasio_aspek": 2.906,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.242,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-002",
+      "nama": "10",
+      "gaya": "square",
+      "file": "png/square-002.png",
+      "produk_folder": "10",
+      "sumber_file": "10/product/mt6507_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1372,
+      "tinggi_px": 507,
+      "rasio_aspek": 2.706,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.228,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-003",
+      "nama": "1001",
+      "gaya": "square",
+      "file": "png/square-003.png",
+      "produk_folder": "1001",
+      "sumber_file": "1001/product/lumt00834_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1295,
+      "tinggi_px": 484,
+      "rasio_aspek": 2.676,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.295,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-004",
+      "nama": "1008",
+      "gaya": "square",
+      "file": "png/square-004.png",
+      "produk_folder": "1008",
+      "sumber_file": "1008/product/pl8733_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1384,
+      "tinggi_px": 480,
+      "rasio_aspek": 2.883,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.392,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-005",
+      "nama": "1012",
+      "gaya": "square",
+      "file": "png/square-005.png",
+      "produk_folder": "1012",
+      "sumber_file": "1012/product/pl6426_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1406,
+      "tinggi_px": 483,
+      "rasio_aspek": 2.911,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.335,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-006",
+      "nama": "1014",
+      "gaya": "square",
+      "file": "png/square-006.png",
+      "produk_folder": "1014",
+      "sumber_file": "1014/product/mt7481_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1336,
+      "tinggi_px": 469,
+      "rasio_aspek": 2.849,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.267,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-007",
+      "nama": "1020",
+      "gaya": "square",
+      "file": "png/square-007.png",
+      "produk_folder": "1020",
+      "sumber_file": "1020/product/tt0912_3.jpg",
+      "url_sumber": null,
+      "lebar_px": 1374,
+      "tinggi_px": 452,
+      "rasio_aspek": 3.04,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.316,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-008",
+      "nama": "1021",
+      "gaya": "square",
+      "file": "png/square-008.png",
+      "produk_folder": "1021",
+      "sumber_file": "1021/product/tt0891_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1309,
+      "tinggi_px": 456,
+      "rasio_aspek": 2.871,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.132,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "square-009",
+      "nama": "1034",
+      "gaya": "square",
+      "file": "png/square-009.png",
+      "produk_folder": "1034",
+      "sumber_file": "1034/product/pm1067_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1345,
+      "tinggi_px": 493,
+      "rasio_aspek": 2.728,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.365,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "oblong"
+      ]
+    },
+    {
+      "id": "wayfarer-001",
+      "nama": "1003",
+      "gaya": "wayfarer",
+      "file": "png/wayfarer-001.png",
+      "produk_folder": "1003",
+      "sumber_file": "1003/product/wd0016_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1409,
+      "tinggi_px": 480,
+      "rasio_aspek": 2.935,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.368,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "square",
+        "heart",
+        "diamond",
+        "triangle"
+      ]
+    },
+    {
+      "id": "wayfarer-002",
+      "nama": "1004",
+      "gaya": "wayfarer",
+      "file": "png/wayfarer-002.png",
+      "produk_folder": "1004",
+      "sumber_file": "1004/product/sp0100_0.jpg",
+      "url_sumber": null,
+      "lebar_px": 1410,
+      "tinggi_px": 463,
+      "rasio_aspek": 3.045,
+      "simetri": 1.0,
+      "jembatan_y_rasio": 0.26,
+      "status_qc": "OK",
+      "catatan_qc": [],
+      "bentuk_wajah_sangat_cocok": [
+        "oval",
+        "round",
+        "oblong"
+      ],
+      "bentuk_wajah_cukup_cocok": [
+        "square",
+        "heart",
+        "diamond",
+        "triangle"
+      ]
+    }
+  ]
+}

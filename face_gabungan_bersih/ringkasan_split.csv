@@ -1,0 +1,9 @@
+class,test,train,valid,All
+diamond,13,58,13,84
+heart,136,640,136,912
+oblong,151,763,151,1065
+oval,190,898,190,1278
+round,194,937,194,1325
+square,214,1076,214,1504
+triangle,13,59,13,85
+All,911,4431,911,6253
