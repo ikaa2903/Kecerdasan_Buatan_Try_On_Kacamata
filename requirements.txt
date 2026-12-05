@@ -1,6 +1,6 @@
 streamlit>=1.40
 mediapipe
-opencv-python
+opencv-contrib-python-headless
 numpy
 pandas
 scikit-learn
