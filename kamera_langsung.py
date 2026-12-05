@@ -1,6 +1,8 @@
+
 # Kamera langsung (real-time) untuk app.py, lewat streamlit-webrtc.
 # Memakai pipeline Tahap 5 yang sama dengan `python virtual_tryon.py --kamera`:
 # deteksi wajah -> fit_geometry -> Smoother -> overlay_frame.
+
 import threading
 
 import cv2
@@ -14,11 +16,11 @@ except Exception:  # modul ini tetap bisa diimpor/diuji tanpa streamlit-webrtc
 
 
 class TryOnProcessor(VideoProcessorBase):
-    """Satu instans per sesi kamera. recv() jalan di thread terpisah dari skrip Streamlit,
-    jadi semua pengaturan dari UI lewat atur() dengan lock."""
+    """Satu instans per sesi kamera. recv() berjalan di thread terpisah
+    dari skrip Streamlit, jadi semua pengaturan dari UI lewat atur() dengan lock."""
 
     def __init__(self, detector=None):
-        # detektor sendiri: MediaPipe mode IMAGE tidak aman dipakai bersama antar-thread
+        # Detektor sendiri: MediaPipe mode IMAGE tidak aman dipakai bersama antar-thread
         self.detector = detector or vt.FaceDetector()
         self.smooth = vt.Smoother()
         self.ada_wajah = False
@@ -29,7 +31,9 @@ class TryOnProcessor(VideoProcessorBase):
     def atur(self, rgba, skala, geser):
         """Dipanggil dari skrip Streamlit setiap rerun."""
         with self._lock:
-            self._rgba, self._skala, self._geser = rgba, float(skala), float(geser)
+            self._rgba = rgba
+            self._skala = float(skala)
+            self._geser = float(geser)
 
     def frame_terakhir(self):
         """Frame mentah (BGR, sudah dicerminkan) terakhir, tanpa bingkai. None bila belum ada."""
@@ -40,12 +44,15 @@ class TryOnProcessor(VideoProcessorBase):
         with self._lock:
             rgba, skala, geser = self._rgba, self._skala, self._geser
             self._mentah = img.copy()
+
         try:
             lm, _, _ = self.detector.detect(img)
         except Exception:
             lm = None
+
         self.ada_wajah = lm is not None
         view = img
+
         if lm is None:
             self.smooth.prev = None
             view = img.copy()
@@ -58,18 +65,33 @@ class TryOnProcessor(VideoProcessorBase):
                 (0, 0, 255),
                 2,
             )
+
         elif rgba is not None:
             try:
                 geo = self.smooth(
-                    vt.fit_geometry(lm, img.shape[1], img.shape[0], skala, geser)
+                    vt.fit_geometry(
+                        lm,
+                        img.shape[1],
+                        img.shape[0],
+                        skala,
+                        geser,
+                    )
                 )
                 view, _ = vt.overlay_frame(img, rgba, geo)
             except ValueError:
                 self.smooth.prev = None
+
         return view
 
     def recv(self, frame):
         import av
 
-        img = cv2.flip(frame.to_ndarray(format="bgr24"), 1)  # seperti cermin
-        return av.VideoFrame.from_ndarray(self.proses(img), format="bgr24")
+        img = cv2.flip(
+            frame.to_ndarray(format="bgr24"),
+            1,
+        )  # seperti cermin
+
+        return av.VideoFrame.from_ndarray(
+            self.proses(img),
+            format="bgr24",
+        )
