@@ -1,64 +1,88 @@
-
-# Kamera langsung (real-time) untuk app.py, lewat streamlit-webrtc.
-# Memakai pipeline Tahap 5 yang sama dengan `python virtual_tryon.py --kamera`:
-# deteksi wajah -> fit_geometry -> Smoother -> overlay_frame.
+# Kamera langsung (real-time) untuk FrameFit melalui streamlit-webrtc.
+# Pipeline: deteksi wajah -> fit_geometry -> Smoother -> overlay_frame.
 
 import threading
-
 import cv2
-
 import virtual_tryon as vt
 
 try:
     from streamlit_webrtc import VideoProcessorBase
-except Exception:  # modul ini tetap bisa diimpor/diuji tanpa streamlit-webrtc
+except Exception:
     VideoProcessorBase = object
 
 
 class TryOnProcessor(VideoProcessorBase):
-    """Satu instans per sesi kamera. recv() berjalan di thread terpisah
-    dari skrip Streamlit, jadi semua pengaturan dari UI lewat atur() dengan lock."""
+    """Processor kamera untuk satu sesi pengguna."""
 
     def __init__(self, detector=None):
-        # Detektor sendiri: MediaPipe mode IMAGE tidak aman dipakai bersama antar-thread
         self.detector = detector or vt.FaceDetector()
         self.smooth = vt.Smoother()
-        self.ada_wajah = False
+
         self._lock = threading.Lock()
-        self._rgba, self._skala, self._geser = None, 1.0, 0.0
+        self._rgba = None
+        self._skala = 1.0
+        self._geser = 0.0
         self._mentah = None
 
+        self.ada_wajah = False
+        self.error_terakhir = None
+        self.jumlah_frame = 0
+
     def atur(self, rgba, skala, geser):
-        """Dipanggil dari skrip Streamlit setiap rerun."""
+        """Memperbarui bingkai dan pengaturan dari antarmuka."""
         with self._lock:
             self._rgba = rgba
             self._skala = float(skala)
             self._geser = float(geser)
 
     def frame_terakhir(self):
-        """Frame mentah (BGR, sudah dicerminkan) terakhir, tanpa bingkai. None bila belum ada."""
+        """Mengambil frame kamera terakhir tanpa bingkai."""
         with self._lock:
-            return None if self._mentah is None else self._mentah.copy()
+            if self._mentah is None:
+                return None
+            return self._mentah.copy()
+
+    def status(self):
+        """Mengambil status pemrosesan kamera."""
+        with self._lock:
+            return {
+                "ada_wajah": self.ada_wajah,
+                "error": self.error_terakhir,
+                "jumlah_frame": self.jumlah_frame,
+            }
 
     def proses(self, img):
         with self._lock:
-            rgba, skala, geser = self._rgba, self._skala, self._geser
+            rgba = self._rgba
+            skala = self._skala
+            geser = self._geser
             self._mentah = img.copy()
+            self.jumlah_frame += 1
 
         try:
             lm, _, _ = self.detector.detect(img)
-        except Exception:
+            self.error_terakhir = None
+        except Exception as e:
             lm = None
+            self.error_terakhir = (
+                f"{type(e).__name__}: {str(e)}"
+            )
 
         self.ada_wajah = lm is not None
-        view = img
+        view = img.copy()
 
         if lm is None:
             self.smooth.prev = None
-            view = img.copy()
+
+            pesan = (
+                "Wajah tidak terdeteksi"
+                if self.error_terakhir is None
+                else "Kesalahan deteksi wajah"
+            )
+
             cv2.putText(
                 view,
-                "Wajah tidak terdeteksi",
+                pesan,
                 (12, 30),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
@@ -77,21 +101,40 @@ class TryOnProcessor(VideoProcessorBase):
                         geser,
                     )
                 )
-                view, _ = vt.overlay_frame(img, rgba, geo)
-            except ValueError:
+
+                view, _ = vt.overlay_frame(
+                    img,
+                    rgba,
+                    geo,
+                )
+
+            except Exception as e:
+                self.error_terakhir = (
+                    f"{type(e).__name__}: {str(e)}"
+                )
                 self.smooth.prev = None
+
+                cv2.putText(
+                    view,
+                    "Gagal memasang bingkai",
+                    (12, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    (0, 0, 255),
+                    2,
+                )
 
         return view
 
     def recv(self, frame):
         import av
 
-        img = cv2.flip(
-            frame.to_ndarray(format="bgr24"),
-            1,
-        )  # seperti cermin
+        img = frame.to_ndarray(format="bgr24")
+        img = cv2.flip(img, 1)
+
+        hasil = self.proses(img)
 
         return av.VideoFrame.from_ndarray(
-            self.proses(img),
+            hasil,
             format="bgr24",
         )
