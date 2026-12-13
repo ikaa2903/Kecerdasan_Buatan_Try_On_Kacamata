@@ -237,8 +237,7 @@ def bar(label, nilai, teks=None):
 
 
 html(
-    '<div class="nav"><div class="logo">FrameFit</div>'
-    '<div class="ket">Virtual try-on dan evaluasi kecocokan bingkai kacamata</div></div>'
+    '<div class="nav"><div class="logo">FrameFit</div></div>'
 )
 
 
