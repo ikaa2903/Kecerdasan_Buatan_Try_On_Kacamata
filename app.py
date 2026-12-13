@@ -1,5 +1,3 @@
-﻿# Tahap 7: antarmuka aplikasi FrameFit. Jalankan dengan:  streamlit run app.py
-# Tema: putih & coklat, tanpa sidebar. Pengaturan tema dasar ada di .streamlit/config.toml.
 import hashlib
 import os
 import tempfile
@@ -9,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import streamlit as st
+from PIL import Image
 
 import evaluasi_kecocokan as ev
 import katalog_bingkai as kb
@@ -32,7 +31,6 @@ KATALOG = os.environ.get("KATALOG", "katalog/catalog_frames.json")
 MODEL = os.environ.get("MODEL", "model_bentuk_wajah.joblib")
 MAKS_SISI = 1280
 KAMERA_LEBAR, KAMERA_TINGGI = 640, 480  # resolusi kamera langsung; kecil = lebih lancar
-KOLOM_GRID = 6
 
 # warna hasil: tetap semantik (hijau/kuning/merah) tetapi dibuat hangat agar serasi dengan tema coklat
 WARNA = {"Sangat Cocok": "#4F8A5B", "Cukup Cocok": "#C48A2C", "Kurang Cocok": "#B5483A"}
@@ -67,8 +65,8 @@ def pastikan_tema():
 pastikan_tema()
 
 st.set_page_config(
-    page_title="FrameFit · Virtual Try-On",
-    page_icon="🕶️",
+    page_title="FrameFit | Virtual Try-On",
+    page_icon=Image.new("RGB", (32, 32), "#6F4E37"),  # kotak coklat polos
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -78,138 +76,135 @@ st.set_page_config(
 # =====================================================================
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root{
   color-scheme:light;
   --coklat:#6F4E37; --coklat-tua:#3E2C21; --coklat-muda:#A67B5B; --karamel:#C9A27E;
-  --pasir:#EADFD2; --krem:#F7F1EA; --putih:#FFFFFF; --redup:#8A7767;
-  --bayang:0 1px 2px rgba(62,44,33,.05),0 8px 24px -8px rgba(62,44,33,.12);
+  --pasir:#EADFD2; --krem:#F7F1EA; --putih:#FFFFFF; --redup:#7A6757;
+  --radius:8px;
 }
 
 html, body, .stApp, button, input, textarea, select{font-family:'Plus Jakarta Sans',sans-serif}
-.stApp{background:linear-gradient(180deg,#FFFFFF 0%,#FCFAF7 50%,#F7F1EA 100%);color:var(--coklat-tua)}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"]{background:var(--putih);color:var(--coklat-tua)}
 
 /* tanpa sidebar, tanpa toolbar bawaan */
 section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"]{display:none!important}
 header[data-testid="stHeader"]{background:transparent;height:0}
 [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer{display:none!important}
-.block-container{padding-top:1.2rem;padding-bottom:3rem;max-width:1240px}
-h1,h2,h3,h4{color:var(--coklat-tua)}
-h3{font-weight:700;letter-spacing:-.01em}
+.block-container{padding-top:1.5rem;padding-bottom:3rem;max-width:1180px}
+h1,h2,h3,h4{color:var(--coklat-tua);letter-spacing:0}
 
-/* ---------- navbar ---------- */
-.nav{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1.1rem;margin-bottom:1.3rem;border-radius:18px;
-  background:rgba(255,255,255,.9);border:1px solid var(--pasir);box-shadow:var(--bayang)}
-.nav .logo{display:flex;align-items:center;gap:.65rem;font-weight:800;font-size:1.15rem;letter-spacing:-.01em;color:var(--coklat-tua)}
-.nav .logo span{display:grid;place-items:center;width:2.15rem;height:2.15rem;border-radius:11px;background:var(--coklat);font-size:1.05rem}
-.nav .menu{display:flex;gap:.5rem;align-items:center}
-.nav .menu b{font-weight:600;font-size:.82rem;color:var(--redup);padding:.3rem .8rem;border-radius:99px}
-.nav .menu b.aktif{background:var(--krem);color:var(--coklat);border:1px solid var(--pasir)}
+/* ---------- kepala halaman ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;
+  padding:.85rem 1.2rem;margin-bottom:.6rem;background:var(--coklat);border-radius:var(--radius)}
+.nav .logo{font-weight:700;font-size:1.25rem;color:#fff}
+.nav .ket{font-size:.86rem;color:var(--pasir)}
 
-/* ---------- judul halaman (keadaan awal) ---------- */
-.judul-halaman{text-align:center;padding:1.4rem 0 1.6rem}
-.judul-halaman h1{font-family:'Fraunces',Georgia,serif;font-size:2.7rem;line-height:1.15;font-weight:700;margin:0 auto .7rem;letter-spacing:-.02em;max-width:720px}
-.judul-halaman h1 em{font-style:italic;color:var(--coklat-muda)}
-.judul-halaman p{color:var(--redup);margin:0 auto;font-size:1.02rem;max-width:560px;line-height:1.6}
-
-/* ---------- kepala kartu ---------- */
-.kepala{display:flex;align-items:center;gap:.7rem;margin:.1rem 0 .7rem}
-.kepala .no{display:grid;place-items:center;flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--coklat);color:#fff;font-weight:700;font-size:.8rem}
-.kepala b{display:block;font-size:1rem;color:var(--coklat-tua);line-height:1.2}
-.kepala small{display:block;font-size:.8rem;color:var(--redup)}
+/* ---------- kepala kartu & seksi ---------- */
+.kepala{padding-bottom:.6rem;border-bottom:1px solid var(--pasir)}
+.kepala b{display:block;font-size:1rem;font-weight:700;color:var(--coklat-tua)}
+.kepala small{display:block;font-size:.82rem;color:var(--redup)}
+.judul-seksi{margin:1.6rem 0 .2rem;padding-bottom:.4rem;border-bottom:1px solid var(--pasir)}
+.judul-seksi h3{margin:0;padding:0;font-size:1.15rem!important;font-weight:700;color:var(--coklat-tua)!important}
+.judul-seksi>span{color:var(--redup);font-size:.85rem}
 
 /* ---------- kartu ---------- */
-.card{background:var(--putih);border:1px solid var(--pasir);border-radius:18px;padding:1.1rem 1.3rem;margin:.6rem 0;box-shadow:var(--bayang)}
-.card h4{margin:0 0 .6rem;font-size:.98rem;font-weight:700;color:var(--coklat-tua)}
-.muted{color:var(--redup);font-size:.85rem;margin:.2rem 0 0;line-height:1.5}
-.langkah{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:14px;background:var(--krem);border:1px solid var(--pasir);font-size:1.3rem;margin-bottom:.8rem}
-.langkah-no{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--coklat-muda);text-transform:uppercase;margin-bottom:.2rem}
+.card{background:var(--putih);border:1px solid var(--pasir);border-radius:var(--radius);padding:1rem 1.2rem;margin:0 0 .2rem}
+.card h4{margin:0 0 .6rem;padding:0;font-size:.95rem;font-weight:700}
+.muted{color:var(--redup);font-size:.85rem;margin:.2rem 0 0;line-height:1.6}
 
-div[data-testid="stVerticalBlockBorderWrapper"]{border-radius:18px;border-color:var(--pasir)!important;background:var(--putih)}
-div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"]{background:transparent}
+/* ---------- keadaan awal ---------- */
+.kosong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;text-align:center;
+  min-height:26rem;padding:1.5rem;background:var(--krem);border:1px solid var(--pasir);border-radius:var(--radius)}
+.kosong b{font-size:1rem}
+.kosong span{color:var(--redup);font-size:.86rem}
+.card ol{margin:0;padding-left:1.1rem}
+.card li{font-size:.86rem;line-height:1.6;margin-bottom:.4rem}
 
 /* ---------- hasil evaluasi ---------- */
-.hasil{display:flex;gap:1.3rem;align-items:center}
-.hasil h3{margin:.55rem 0 0;font-size:1.15rem}
-.ring{width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--pasir) 0)}
-.ring span{width:80px;height:80px;border-radius:50%;background:var(--putih);display:grid;place-items:center;font-size:1.75rem;font-weight:800;color:var(--coklat-tua);box-shadow:inset 0 0 0 1px var(--pasir)}
-.badge{display:inline-block;padding:.22rem .8rem;border-radius:99px;font-size:.76rem;font-weight:700;color:var(--c);border:1px solid var(--c);background:color-mix(in srgb,var(--c) 9%,white)}
-.row{display:flex;justify-content:space-between;font-size:.86rem;color:var(--coklat-tua);font-weight:500}
+.hasil{display:flex;gap:1.2rem;align-items:center}
+.hasil h3{margin:.4rem 0 0;padding:0;font-size:1.05rem}
+.skor{flex:none;min-width:5.5rem;text-align:center;border-right:1px solid var(--pasir);padding-right:1.2rem}
+.skor b{display:block;font-size:2.4rem;line-height:1;color:var(--coklat-tua)}
+.skor small{color:var(--redup);font-size:.78rem}
+.badge{display:inline-block;padding:.15rem .6rem;border-radius:4px;font-size:.76rem;font-weight:700;color:#fff;background:var(--c)}
+.row{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem}
 .row span:last-child{font-weight:700;color:var(--coklat)}
-.bar{height:8px;border-radius:9px;background:var(--pasir);overflow:hidden;margin:.28rem 0 .75rem}
-.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--karamel),var(--coklat))}
-.alasan{display:flex;gap:.7rem;font-size:.88rem;margin:.55rem 0;color:var(--coklat-tua);line-height:1.5}
-.alasan b{flex:none;width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;font-size:.72rem;color:#fff}
+.bar{height:6px;background:var(--pasir);margin:.25rem 0 .7rem}
+.bar i{display:block;height:100%;background:var(--coklat)}
+.alasan{display:flex;gap:.7rem;font-size:.86rem;margin:.55rem 0;line-height:1.5}
+.alasan b{flex:none;width:1.25rem;height:1.25rem;border-radius:50%;display:grid;place-items:center;font-size:.7rem;color:#fff}
 
-/* ---------- komponen Streamlit ---------- */
-div[data-testid="stImage"] img{border-radius:16px}
-.stButton>button, .stDownloadButton>button{border-radius:12px;font-weight:600;border:1px solid var(--pasir);background:var(--putih);color:var(--coklat-tua);transition:all .15s ease}
-.stButton>button:hover, .stDownloadButton>button:hover{border-color:var(--coklat-muda);color:var(--coklat);background:var(--krem)}
-.stButton>button[kind="primary"], .stButton>button[data-testid="stBaseButton-primary"]{background:var(--coklat);border-color:var(--coklat);color:#fff}
-.stButton>button[kind="primary"]:hover, .stButton>button[data-testid="stBaseButton-primary"]:hover{background:var(--coklat-tua);border-color:var(--coklat-tua);color:#fff}
-.stDownloadButton>button{background:var(--coklat);border-color:var(--coklat);color:#fff}
-.stDownloadButton>button:hover{background:var(--coklat-tua);border-color:var(--coklat-tua);color:#fff}
+/* ---------- kotak berbingkai ---------- */
+[class*="st-key-kartu_"]{border-radius:var(--radius);border-color:var(--pasir)!important;background:var(--putih)}
+[data-testid="stExpander"] details{background:var(--putih);border:1px solid var(--pasir)!important;border-radius:var(--radius)}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary *{color:var(--coklat-tua)!important;font-weight:600}
+div[data-testid="stImage"] img{border-radius:var(--radius)}
 
+/* ---------- tombol ---------- */
+.stButton>button, .stDownloadButton>button{border-radius:var(--radius);font-weight:600;border:1px solid var(--karamel);background:var(--putih);color:var(--coklat-tua)}
+.stButton>button:hover{border-color:var(--coklat);color:var(--coklat);background:var(--krem)}
+.stButton>button[kind="primary"], .stButton>button[data-testid="stBaseButton-primary"], .stDownloadButton>button{background:var(--coklat);border-color:var(--coklat);color:#fff}
+.stButton>button[kind="primary"]:hover, .stButton>button[data-testid="stBaseButton-primary"]:hover, .stDownloadButton>button:hover{background:var(--coklat-tua);border-color:var(--coklat-tua);color:#fff}
+.stButton>button p, .stDownloadButton>button p{color:inherit!important}
+.stButton>button[kind="primary"] p, .stButton>button[data-testid="stBaseButton-primary"] p, .stDownloadButton>button p{color:#fff!important}
+.stButton>button:disabled{background:var(--pasir)!important;border-color:var(--pasir)!important;color:var(--redup)!important;opacity:1}
+.stButton>button:disabled p{color:var(--redup)!important}
+
+/* ---------- tab, metrik, notifikasi, slider ---------- */
 button[data-baseweb="tab"]{font-weight:600;color:var(--redup)}
 button[data-baseweb="tab"][aria-selected="true"]{color:var(--coklat)}
 div[data-baseweb="tab-highlight"]{background-color:var(--coklat)}
 div[data-baseweb="tab-border"]{background-color:var(--pasir)}
-
-div[data-testid="stMetric"]{background:var(--krem);border:1px solid var(--pasir);border-radius:14px;padding:.7rem .9rem}
+div[data-testid="stMetric"]{background:var(--krem);border-radius:var(--radius);padding:.6rem .8rem}
 div[data-testid="stMetricLabel"] p{color:var(--redup);font-size:.8rem}
-div[data-testid="stMetricValue"]{color:var(--coklat-tua);font-weight:800}
-div[data-testid="stAlert"]{border-radius:14px}
+div[data-testid="stMetricValue"]{color:var(--coklat-tua);font-size:1.4rem;font-weight:700}
+div[data-testid="stAlert"], div[data-testid="stAlertContainer"]{border-radius:var(--radius)}
+[data-testid="stAlert"] *{color:var(--coklat-tua)!important}
 div[data-testid="stSlider"] [role="slider"]{background:var(--coklat)}
+.jejak{color:var(--redup);font-size:.78rem;border-top:1px solid var(--pasir);padding-top:.8rem;margin-top:2rem}
 
-/* pilihan radio tampil sebagai "pil" */
-[data-testid="stRadio"] [role="radiogroup"]{gap:.4rem;flex-wrap:wrap}
-[data-testid="stRadio"] label[data-baseweb="radio"]{padding:.32rem .95rem;margin:0;border:1px solid var(--pasir);border-radius:99px;background:var(--putih);transition:all .15s ease}
-[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-of-type{display:none!important}
-[data-testid="stRadio"] label[data-baseweb="radio"]:hover{border-color:var(--coklat-muda);background:var(--krem)}
-[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked){background:var(--coklat);border-color:var(--coklat)}
-[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) *{color:#fff!important}
-
-.judul-seksi{display:flex;align-items:baseline;gap:.7rem;margin:1.8rem 0 .6rem}
-.judul-seksi h3{margin:0;font-family:'Fraunces',Georgia,serif;font-size:1.5rem}
-.judul-seksi span{color:var(--redup);font-size:.88rem}
-.jejak{color:var(--redup);font-size:.78rem;text-align:center;margin-top:2.2rem}
-
-/* ---------- paksa mode terang (tetap terbaca walau Streamlit/browser di mode gelap) ---------- */
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"]{color:var(--coklat-tua)}
+/* ---------- paksa mode terang ---------- */
 :where([data-testid="stMarkdownContainer"]) p, :where([data-testid="stMarkdownContainer"]) li{color:var(--coklat-tua)}
 [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *{color:var(--coklat-tua)!important}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] *{color:var(--redup)!important}
 [data-testid="stRadio"] label, [data-testid="stRadio"] label *{color:var(--coklat-tua)}
 [data-testid="stCheckbox"] label, [data-testid="stCheckbox"] label *{color:var(--coklat-tua)!important}
 [data-testid="stSlider"] [data-testid="stTickBarMin"], [data-testid="stSlider"] [data-testid="stTickBarMax"], [data-testid="stSlider"] [data-testid="stSliderThumbValue"]{color:var(--coklat)!important}
-
 [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="base-input"]{background-color:#fff!important;border-color:var(--pasir)!important;color:var(--coklat-tua)!important}
 [data-baseweb="select"] *, [data-baseweb="input"] input, textarea{color:var(--coklat-tua)!important;-webkit-text-fill-color:var(--coklat-tua)!important}
 [data-baseweb="popover"] ul, [data-baseweb="menu"]{background:#fff!important}
 [data-baseweb="popover"] li, [data-baseweb="popover"] li *{color:var(--coklat-tua)!important}
 [data-baseweb="popover"] li:hover{background:var(--krem)!important}
-[data-testid="stFileUploaderDropzone"]{background:var(--krem)!important;border:1.5px dashed var(--karamel)!important;border-radius:14px}
+[data-testid="stFileUploaderDropzone"]{background:var(--krem)!important;border:1px dashed var(--karamel)!important;border-radius:var(--radius)}
 [data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small, [data-testid="stFileUploaderDropzone"] div{color:var(--coklat-tua)!important}
-[data-testid="stFileUploaderDropzone"] button{background:#fff!important;color:var(--coklat)!important;border:1px solid var(--karamel)!important;border-radius:10px}
-[data-testid="stFileUploaderFile"] *{color:var(--coklat-tua)!important}
-
-.stButton>button p, .stDownloadButton>button p{color:inherit!important}
-.stButton>button[kind="primary"] p, .stButton>button[data-testid="stBaseButton-primary"] p, .stDownloadButton>button p{color:#fff!important}
-.stButton>button:disabled{background:var(--pasir)!important;border-color:var(--pasir)!important;color:var(--redup)!important;opacity:1}
-.stButton>button:disabled p{color:var(--redup)!important}
-[data-testid="stAlert"] *{color:var(--coklat-tua)!important}
-
-/* kotak input, checkbox, chip berkas, expander: paksa terang */
-[data-testid="stSelectbox"] [data-baseweb="select"] div, [data-testid="stTextInput"] [data-baseweb="input"] div, [data-testid="stTextInput"] input{background-color:#fff!important}
-[data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stTextInput"] [data-baseweb="input"]{border:1px solid var(--pasir)!important;border-radius:10px!important}
-label[data-baseweb="checkbox"] > span:first-of-type{background-color:#fff!important;border:2px solid var(--karamel)!important;border-radius:5px}
+[data-testid="stFileUploaderDropzone"] button{background:#fff!important;color:var(--coklat)!important;border:1px solid var(--karamel)!important;border-radius:var(--radius)}
+[data-testid="stFileUploaderFile"], [data-testid="stFileUploaderFile"] *, [data-testid="stFileChip"], [data-testid="stFileChip"] *{background-color:#fff!important;color:var(--coklat-tua)!important}
+label[data-baseweb="checkbox"] > span:first-of-type{background-color:#fff!important;border:2px solid var(--karamel)!important;border-radius:4px}
 label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type{background-color:var(--coklat)!important;border-color:var(--coklat)!important}
-[data-testid="stFileUploaderFile"], [data-testid="stFileUploaderFile"] > div, [data-testid="stFileChip"]{background:#fff!important;border-radius:10px}
-[data-testid="stExpander"]{background:#fff;border:1px solid var(--pasir)!important;border-radius:18px;box-shadow:var(--bayang)}
-[data-testid="stExpander"] summary, [data-testid="stExpander"] summary *{color:var(--coklat-tua)!important;font-weight:700}
-.judul-halaman h1, .judul-halaman h1 *{color:var(--coklat-tua)!important}
-.judul-halaman h1 em{color:var(--coklat-muda)!important}
+/* ---------- foto ---------- */
+[class*="st-key-kosong"] .kosong{min-height:24rem}
+[data-testid="stColumn"] [data-testid="stImage"] img{max-height:68vh;object-fit:contain}
+
+/* ---------- katalog bingkai ---------- */
+.st-key-grid_bingkai{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;align-items:start}
+.st-key-grid_bingkai>div{width:100%!important;min-width:0}
+[class*="st-key-item_"]{gap:.4rem}
+[class*="st-key-item_"] [data-testid="stCaptionContainer"]{text-align:center}
+[class*="st-key-item_"] [data-testid="stImage"] img{width:100%}
+
+/* ---------- layar HP ---------- */
+@media (max-width:640px){
+  .block-container{padding:.8rem .8rem 2rem}
+  .nav{padding:.75rem 1rem}
+  .nav .ket{font-size:.78rem}
+  [data-testid="stColumn"]:has(.st-key-kosong){display:none}
+  .stElementContainer:has(.stDownloadButton), .stDownloadButton, .stDownloadButton>button{width:100%!important}
+  .hasil{gap:.9rem;padding:.9rem}
+  .skor{min-width:4.5rem;padding-right:.9rem}
+  .st-key-grid_bingkai{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -226,11 +221,8 @@ def kartu(isi, kelas=""):
     html(f'<div class="card {kelas}">{isi}</div>')
 
 
-def kepala_kartu(no, judul, ket=""):
-    html(
-        f'<div class="kepala"><div class="no">{no}</div><div><b>{judul}</b>'
-        f"<small>{ket}</small></div></div>"
-    )
+def kepala_kartu(judul, ket=""):
+    html(f'<div class="kepala"><b>{judul}</b><small>{ket}</small></div>')
 
 
 def judul_seksi(judul, keterangan=""):
@@ -245,10 +237,9 @@ def bar(label, nilai, teks=None):
 
 
 html(
-    '<div class="nav"><div class="logo"><span>🕶️</span>FrameFit</div>'
-    '<div class="menu"><b class="aktif">Virtual Try-On</b><b>Evaluasi Kecocokan</b></div></div>'
+    '<div class="nav"><div class="logo">FrameFit</div>'
+    '<div class="ket">Virtual try-on dan evaluasi kecocokan bingkai kacamata</div></div>'
 )
-slot_judul = st.container()  # diisi hanya saat belum ada foto
 
 
 # =====================================================================
@@ -386,18 +377,20 @@ def buat_bingkai_unggahan(
 skala = st.session_state.get("skala", 1.0)
 geser = st.session_state.get("geser", 0.0)
 
-# Setelah foto ada, kartu input dilipat agar hasil langsung terlihat di layar.
-_sumber_lama = st.session_state.get("sumber", "Unggah")
+# Dua kolom: foto di kiri, isian dan hasil di kanan. Di layar HP kolom otomatis bertumpuk.
 _foto_lama = {"Unggah": "foto_unggah", "Kamera (jepret)": "foto_jepret"}.get(
-    _sumber_lama
+    st.session_state.get("sumber", "Unggah")
 )
-ada_foto = bool(_foto_lama and st.session_state.get(_foto_lama) is not None)
-with st.expander("📷 Foto & bingkai kacamata", expanded=not ada_foto):
-    kol_foto, kol_kaca = st.columns(2, gap="large")
+ada_foto = st.session_state.get("snap" if _foto_lama is None else _foto_lama) is not None
+
+kiri, kanan = st.columns([1.1, 1], gap="large")
+with kanan:
+    panel = st.expander("Foto dan bingkai kacamata", expanded=not ada_foto)
+    kol_foto, kol_kaca = panel.container(), panel.container()
 
 with kol_foto:
-    with st.container(border=True):
-        kepala_kartu("1", "Foto wajah", "Tampak depan, cahaya merata, tanpa kacamata")
+    with st.container(border=True, key="kartu_foto"):
+        kepala_kartu("Foto wajah", "Tampak depan, cahaya merata, tanpa kacamata")
         sumber = st.radio(
             "Sumber foto",
             ["Unggah", "Kamera (jepret)", "Kamera langsung"],
@@ -425,9 +418,9 @@ with kol_foto:
 
 extra = None
 with kol_kaca:
-    with st.container(border=True):
+    with st.container(border=True, key="kartu_kaca"):
         kepala_kartu(
-            "2", "Bingkai dari e-commerce", "Opsional · coba kacamata dari foto produk"
+            "Bingkai dari e-commerce", "Opsional, untuk mencoba kacamata dari foto produk"
         )
         berkas_kaca = st.file_uploader(
             "Foto produk kacamata (tampak depan)",
@@ -440,7 +433,7 @@ with kol_kaca:
             rgba_kaca, info_kaca = potong_bingkai(
                 data_kaca, st.session_state.get("ramai", False)
             )
-            c_img, c_form = st.columns(2, gap="medium")
+            c_img, c_form = st.container(), st.container()
             with c_form:
                 ramai = st.checkbox(
                     "Latar fotonya ramai (foto model)",
@@ -507,8 +500,8 @@ else:
 # =====================================================================
 def kontrol_bingkai():
     """Slider ukuran dan posisi bingkai (nilainya dibaca lewat session_state)."""
-    with st.container(border=True):
-        kepala_kartu("↔", "Penyesuaian bingkai", "Geser jika bingkai kurang pas")
+    with st.container(border=True, key="kartu_atur"):
+        kepala_kartu("Penyesuaian bingkai", "Geser jika bingkai kurang pas")
         c1, c2 = st.columns(2, gap="medium")
         c1.slider("Ukuran bingkai", 0.80, 1.20, 1.00, 0.01, key="skala")
         c2.slider("Posisi vertikal", -0.15, 0.15, 0.0, 0.01, key="geser")
@@ -527,14 +520,14 @@ def pemilih_bingkai(fid_aktif, proba=None):
     )
     aturan = katalog["aturan_kecocokan"]
     daftar = [x for x in bingkai if filt in ("semua", x["gaya"])]
-    with st.container(height=480, border=True):
-        kol = st.columns(KOLOM_GRID)
-        for i, x in enumerate(daftar):
-            with kol[i % KOLOM_GRID]:
+    with st.container(height=480, border=True, key="kartu_grid"):
+        grid = st.container(key="grid_bingkai")
+        for x in daftar:
+            with grid.container(key=f'item_{x["id"]}'):
                 st.image(thumb(x["id"]), width="stretch")
                 teks = GAYA.get(x["gaya"], x["gaya"])
                 if proba is not None:
-                    teks += f" · cocok {ev.skor_bentuk(aturan, x['gaya'], proba):.0%}"
+                    teks += f" ({ev.skor_bentuk(aturan, x['gaya'], proba):.0%})"
                 st.caption(teks)
                 st.button(
                     "Unggahanmu" if x["id"].startswith("unggahan-") else x["id"],
@@ -549,7 +542,6 @@ def pemilih_bingkai(fid_aktif, proba=None):
 # =====================================================================
 # Ambil gambar: kamera langsung / unggah / jepret
 # =====================================================================
-kiri = kanan = None  # dibuat di sini bila mode kamera langsung
 if LIVE:
     if not ADA_WEBRTC:
         st.error("Kamera langsung membutuhkan paket `streamlit-webrtc`.")
@@ -559,8 +551,6 @@ if LIVE:
             "Sementara itu, pakai sumber “Unggah” atau “Kamera (jepret)”."
         )
         st.stop()
-    html('<div style="height:.6rem"></div>')
-    kiri, kanan = st.columns([1.3, 1], gap="large")
     fid_live = st.session_state.get("fid")
     if fid_live not in katalog["indeks"]:
         fid_live = bingkai[0]["id"]
@@ -614,7 +604,7 @@ if LIVE:
         )
 
         if st.button(
-            "📸 Analisis wajah",
+            "Analisis wajah",
             type="primary",
             width="stretch",
             disabled=proc is None,
@@ -636,7 +626,7 @@ if LIVE:
     if img is None:
         with kanan:
             kartu(
-                '<div class="langkah">🎥</div><h4>Kamera langsung</h4>'
+                '<h4>Kamera langsung</h4>'
                 '<p class="muted">1. Tekan START dan izinkan akses kamera.<br>'
                 "2. Hadapkan wajah lurus ke kamera; bingkai langsung terpasang.<br>"
                 "3. Geser ukuran/posisi, lalu klik “Analisis wajah”.</p>"
@@ -650,37 +640,12 @@ if LIVE:
     data = f"live-{st.session_state.snap_n}".encode()
 else:
     if berkas is None:
-        with slot_judul:
-            html(
-                '<div class="judul-halaman"><h1>Temukan bingkai kacamata yang <em>serasi</em> '
-                "dengan wajahmu</h1><p>Virtual try-on dan evaluasi kecocokan bingkai berdasarkan "
-                "geometri wajah, lengkap dengan skor dan alasan di baliknya.</p></div>"
-            )
-        langkah = [
-            (
-                "📷",
-                "Langkah 1",
-                "Unggah foto",
-                "Pilih foto wajah tampak depan atau ambil langsung dari kamera.",
-            ),
-            (
-                "🧬",
-                "Langkah 2",
-                "Analisis wajah",
-                "MediaPipe membaca 478 titik wajah, lalu model mengklasifikasi bentuknya.",
-            ),
-            (
-                "✨",
-                "Langkah 3",
-                "Coba & nilai",
-                "Bingkai dipasang otomatis, lengkap dengan skor kecocokan dan alasannya.",
-            ),
-        ]
-        for k, (ikon, no, judul, isi) in zip(st.columns(3, gap="medium"), langkah):
-            with k:
-                kartu(
-                    f'<div class="langkah">{ikon}</div><div class="langkah-no">{no}</div>'
-                    f'<h4>{judul}</h4><p class="muted">{isi}</p>'
+        with kiri:
+            with st.container(key="kosong"):
+                html(
+                    '<div class="kosong"><b>Belum ada foto</b>'
+                    "<span>Unggah foto wajah tampak depan untuk mencoba bingkai "
+                    "dan melihat skor kecocokannya.</span></div>"
                 )
         st.stop()
 
@@ -769,9 +734,9 @@ if geo["lebar_pelipis_px"] < 150:
 def tab_evaluasi(b, pred, warna):
     asal = "unggahan e-commerce" if fid.startswith("unggahan-") else fid
     kartu(
-        f'<div class="ring" style="--p:{hasil["skor"]};--c:{warna}"><span>{hasil["skor"]}</span></div>'
+        f'<div class="skor"><b>{hasil["skor"]}</b><small>dari 100</small></div>'
         f'<div><span class="badge" style="--c:{warna}">{hasil["kategori"]}</span>'
-        f'<h3>{b["nama"]}</h3><p class="muted">Gaya {GAYA.get(b["gaya"], b["gaya"])} · {asal}</p></div>',
+        f'<h3>{b["nama"]}</h3><p class="muted">Gaya {GAYA.get(b["gaya"], b["gaya"])}, {asal}</p></div>',
         "hasil",
     )
     urut = sorted(pred["proba"].items(), key=lambda kv: -kv[1])[:3]
@@ -798,12 +763,12 @@ def tab_alternatif(pred):
     for alt in ev.rekomendasi(katalog_dasar, pred, kecuali=fid, n=3):
         _, _, h2, _ = pasang(alt)
         info = katalog["indeks"][alt]
-        with st.container(border=True):
+        with st.container(border=True, key=f"kartu_alt_{alt}"):
             c1, c2 = st.columns([1, 1.4], vertical_alignment="center")
             c1.image(thumb(alt), width="stretch")
             c2.markdown(
                 f'**{info["nama"]}**  \n'
-                f'<span class="muted">{GAYA.get(info["gaya"], "")} · skor {h2["skor"]} · {h2["kategori"]}</span>',
+                f'<span class="muted">{GAYA.get(info["gaya"], "")} | skor {h2["skor"]} | {h2["kategori"]}</span>',
                 unsafe_allow_html=True,
             )
             c2.button("Coba bingkai ini", key=f"alt_{alt}", on_click=pilih, args=(alt,))
@@ -825,9 +790,6 @@ def tab_teknis():
     )
 
 
-if kiri is None:
-    html('<div style="height:.6rem"></div>')
-    kiri, kanan = st.columns([1.3, 1], gap="large")
 b, pred, warna = katalog["indeks"][fid], A["pred"], WARNA[hasil["kategori"]]
 
 with kiri:
@@ -835,7 +797,7 @@ with kiri:
         st.caption("Foto yang dianalisis (dari kamera, dengan bingkai terpilih):")
     st.image(cv2.cvtColor(out, cv2.COLOR_BGR2RGB), width="stretch")
     st.download_button(
-        "⬇ Unduh hasil",
+        "Unduh hasil",
         cv2.imencode(".png", out)[1].tobytes(),
         f"tryon_{fid}.png",
         "image/png",
@@ -856,5 +818,5 @@ with kanan:
 
 pemilih_bingkai(fid, pred["proba"])
 html(
-    '<div class="jejak">FrameFit · rekomendasi berdasarkan geometri wajah, bukan pengganti saran optisi.</div>'
+    '<div class="jejak">Rekomendasi berdasarkan geometri wajah, bukan pengganti saran optisi.</div>'
 )
