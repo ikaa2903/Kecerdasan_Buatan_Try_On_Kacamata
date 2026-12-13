@@ -92,7 +92,7 @@ html, body, .stApp, button, input, textarea, select{font-family:'Plus Jakarta Sa
 section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"]{display:none!important}
 header[data-testid="stHeader"]{background:transparent;height:0}
 [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer{display:none!important}
-.block-container{padding-top:1.5rem;padding-bottom:3rem;max-width:1180px}
+.block-container, [data-testid="stMainBlockContainer"]{max-width:100%!important;padding:1rem 2rem 2rem!important}
 h1,h2,h3,h4{color:var(--coklat-tua);letter-spacing:0}
 
 /* ---------- kepala halaman ---------- */
@@ -184,7 +184,7 @@ div[data-testid="stSlider"] [role="slider"]{background:var(--coklat)}
 label[data-baseweb="checkbox"] > span:first-of-type{background-color:#fff!important;border:2px solid var(--karamel)!important;border-radius:4px}
 label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type{background-color:var(--coklat)!important;border-color:var(--coklat)!important}
 /* ---------- foto ---------- */
-[class*="st-key-kosong"] .kosong{min-height:24rem}
+[class*="st-key-kosong"] .kosong{min-height:max(24rem,calc(100vh - 9rem))}
 [data-testid="stColumn"] [data-testid="stImage"] img{max-height:68vh;object-fit:contain}
 
 /* ---------- katalog bingkai ---------- */
@@ -196,7 +196,7 @@ label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type{backgroun
 
 /* ---------- layar HP ---------- */
 @media (max-width:640px){
-  .block-container{padding:.8rem .8rem 2rem}
+  .block-container, [data-testid="stMainBlockContainer"]{padding:.8rem .8rem 2rem!important}
   .nav{padding:.75rem 1rem}
   .nav .ket{font-size:.78rem}
   [data-testid="stColumn"]:has(.st-key-kosong){display:none}
